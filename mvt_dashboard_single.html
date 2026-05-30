@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>트렌드 소싱 마진 분석기 | 국내 탑 쇼핑몰 통합</title>
+  <style>
+/* ===================================
+   기본 리셋 & 폰트
+=================================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #22263a;
+  --border: rgba(255,255,255,0.07);
+  --text: #e8eaf0;
+  --text-dim: #8892a4;
+  --accent: #4f7ef8;
+  --green: #22c55e;
+  --red: #ef4444;
+  --orange: #f59e0b;
+  --emerald: #10b981;
+  --radius: 12px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+  font-size: 14px;
+  min-height: 100vh;
+}
+
+/* ===================================
+   레이아웃
+=================================== */
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* 사이드바 */
+.sidebar {
+  width: 220px;
+  flex-shrink: 0;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  gap: 32px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.logo-icon {
+  width: 38px;
+  height: 38px;
+  background: var(--accent);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+.logo h1 { font-size: 13px; font-weight: 700; line-height: 1.3; }
+.logo p  { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+
+nav { display: flex; flex-direction: column; gap: 6px; }
+.nav-btn {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  text-align: left;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s;
+}
+.nav-btn:hover { background: var(--surface2); color: var(--text); }
+.nav-btn.active { background: var(--accent); color: #fff; }
+
+.sidebar-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  color: var(--text-dim);
+}
+.status-dot {
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+}
+
+/* 메인 콘텐츠 */
+.main {
+  flex: 1;
+  padding: 32px;
+  overflow-y: auto;
+  max-width: 1200px;
+}
+
+/* ===================================
+   탭
+=================================== */
+.tab { display: none; }
+.tab.active { display: block; }
+
+/* ===================================
+   페이지 헤더
+=================================== */
+.page-header { margin-bottom: 24px; }
+.page-header h2 { font-size: 22px; font-weight: 700; }
+.page-header p  { color: var(--text-dim); margin-top: 6px; font-size: 13px; }
+
+/* ===================================
+   필터 바
+=================================== */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.filter-bar input,
+.filter-bar select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  outline: none;
+}
+.filter-bar input { flex: 1; min-width: 180px; }
+.filter-bar select { min-width: 150px; }
+
+/* ===================================
+   카드 그리드
+=================================== */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: border-color 0.2s;
+}
+.card:hover { border-color: rgba(79,126,248,0.4); }
+
+/* 트렌드 카드 */
+.trend-card .card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.card-name {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.badge {
+  font-size: 10px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.badge-mall { background: rgba(79,126,248,0.15); color: #7fa4fb; }
+.badge-cat  { background: rgba(16,185,129,0.15); color: #34d399; }
+
+.card-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.metric {
+  background: var(--surface2);
+  border-radius: 8px;
+  padding: 10px;
+}
+.metric label { font-size: 10px; color: var(--text-dim); display: block; margin-bottom: 4px; }
+.metric span  { font-size: 14px; font-weight: 700; }
+
+.card-footer {
+  display: flex;
+  gap: 8px;
+}
+.btn {
+  flex: 1;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  text-align: center;
+  transition: opacity 0.15s;
+}
+.btn:hover { opacity: 0.85; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+
+/* KC 분류 배지 */
+.kc-label {
+  font-size: 11px;
+  color: var(--text-dim);
+  background: var(--surface2);
+  border-radius: 6px;
+  padding: 5px 10px;
+  margin-bottom: 12px;
+}
+
+/* ===================================
+   색상 유틸
+=================================== */
+.text-blue    { color: #7fa4fb; }
+.text-green   { color: var(--green); }
+.text-red     { color: var(--red); }
+.text-orange  { color: var(--orange); }
+.text-emerald { color: var(--emerald); }
+
+/* ===================================
+   마진 계산기
+=================================== */
+.calc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 800px) {
+  .calc-grid { grid-template-columns: 1fr; }
+}
+
+.calc-card h3,
+.result-card h3 {
+  font-size: 15px;
+  font-weight: 700;
+  margin-bottom: 18px;
+}
+
+.form-group {
+  margin-bottom: 14px;
+}
+.form-group label {
+  display: block;
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 5px;
+}
+.form-group input[type="number"],
+.form-group select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+}
+.form-group input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+}
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.result-item:last-of-type { border-bottom: none; }
+.result-item.big strong { font-size: 20px; }
+
+.verdict {
+  margin-top: 16px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+.verdict.good { background: rgba(34,197,94,0.1); color: var(--green); }
+.verdict.bad  { background: rgba(239,68,68,0.1); color: var(--red); }
+.verdict.mid  { background: rgba(245,158,11,0.1); color: var(--orange); }
+
+</style>
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">S</span>
+        <div>
+          <h1>소싱 어드바이저</h1>
+          <p>네이버 · 쿠팡 · 지마켓 · 11번가</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-tab="feed">트렌드 피드</button>
+        <button class="nav-btn" data-tab="calc">마진 계산기</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span>데이터 정상 로드됨</span>
+      </div>
+    </aside>
+
+    <!-- 메인 -->
+    <main class="main">
+
+      <!-- 트렌드 피드 탭 -->
+      <section id="tab-feed" class="tab active">
+        <div class="page-header">
+          <h2>국내 트렌드 상품 소싱 분석</h2>
+          <p>네이버 쇼핑 · 쿠팡 · 지마켓 · 11번가 인기 랭킹 기반 · 1688 원가 자동 매핑</p>
+        </div>
+
+        <!-- 필터 -->
+        <div class="filter-bar">
+          <input type="text" id="search-input" placeholder="상품명 검색..." />
+          <select id="cat-filter">
+            <option value="all">전체 카테고리</option>
+            <option value="toy">완구 / 키덜트</option>
+            <option value="pet">반려동물</option>
+            <option value="kitchen">주방 / 식기</option>
+          </select>
+          <select id="margin-filter">
+            <option value="all">마진 전체</option>
+            <option value="pos">마진 플러스만</option>
+            <option value="30">마진 30% 이상</option>
+          </select>
+        </div>
+
+        <!-- 카드 그리드 -->
+        <div class="grid" id="feed-grid"></div>
+      </section>
+
+      <!-- 마진 계산기 탭 -->
+      <section id="tab-calc" class="tab">
+        <div class="page-header">
+          <h2>소싱 마진 계산기</h2>
+          <p>1688에서 확인한 실제 사입가를 입력하면 순이익과 마진율을 즉석 계산합니다</p>
+        </div>
+
+        <div class="calc-grid">
+          <div class="card calc-card">
+            <h3>입력값</h3>
+            <div class="form-group">
+              <label>1688 사입가 (위안, CNY)</label>
+              <input type="number" id="c-cny" value="5" step="0.1" min="0">
+            </div>
+            <div class="form-group">
+              <label>환율 (CNY → KRW) &nbsp;<strong id="c-rate-val">195</strong> 원</label>
+              <input type="range" id="c-rate" min="180" max="215" value="195">
+            </div>
+            <div class="form-group">
+              <label>관세율</label>
+              <select id="c-duty">
+                <option value="0.08">일반 관세 8%</option>
+                <option value="0">원목/협정세율 0%</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>국내 목표 소매가 (원)</label>
+              <input type="number" id="c-retail" value="9900" step="100" min="0">
+            </div>
+            <div class="form-group">
+              <label>플랫폼 수수료 &nbsp;<strong id="c-fee-val">12</strong>%</label>
+              <input type="range" id="c-fee" min="3" max="20" value="12">
+            </div>
+            <div class="form-group">
+              <label>배송비 (원)</label>
+              <input type="number" id="c-delivery" value="3000" step="100" min="0">
+            </div>
+            <div class="form-group">
+              <label>KC / 식약처 인증비용 (원)</label>
+              <input type="number" id="c-kc" value="0" step="10000" min="0">
+            </div>
+            <div class="form-group">
+              <label>최소 주문 수량 (MOQ)</label>
+              <input type="number" id="c-moq" value="50" step="10" min="1">
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3>분석 결과</h3>
+            <div class="result-item">
+              <span>수입 원가 (유닛당)</span>
+              <strong id="r-import" class="text-blue">-</strong>
+            </div>
+            <div class="result-item">
+              <span>플랫폼 수수료</span>
+              <strong id="r-fee">-</strong>
+            </div>
+            <div class="result-item">
+              <span>순이익 (유닛당)</span>
+              <strong id="r-net" class="text-green">-</strong>
+            </div>
+            <div class="result-item big">
+              <span>마진율</span>
+              <strong id="r-margin" class="text-emerald">-</strong>
+            </div>
+            <div class="result-item big">
+              <span>BEP ROAS (손익분기 광고수익률)</span>
+              <strong id="r-roas" class="text-orange">-</strong>
+            </div>
+            <div id="r-verdict" class="verdict"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script>
+/* app.js - 트렌드 소싱 마진 분석기 */
+
+// 수집된 트렌드 데이터 (crawler 실행 시 자동 교체됨)
+var trendsData = [
+  {
+    "rank": 1,
+    "name": "은혼 피규어",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 면제 (성인/키덜트)",
+    "kc_cost": 0,
+    "cn_keyword": "手办",
+    "score": 80,
+    "trend_score": 60,
+    "search_ratio": 81.46911,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%89%8B%E5%8A%9E&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EC%9D%80%ED%98%BC%20%ED%94%BC%EA%B7%9C%EC%96%B4&sort=rel"
+  },
+  {
+    "rank": 2,
+    "name": "굿 스마일 코리아",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "新奇特",
+    "score": 80,
+    "trend_score": 80,
+    "search_ratio": 73.51837499999999,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%96%B0%E5%A5%87%E7%89%B9&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EA%B5%BF%20%EC%8A%A4%EB%A7%88%EC%9D%BC%20%EC%BD%94%EB%A6%AC%EC%95%84&sort=rel"
+  },
+  {
+    "rank": 3,
+    "name": "죠죠 피규어",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 면제 (성인/키덜트)",
+    "kc_cost": 0,
+    "cn_keyword": "手办",
+    "score": 80,
+    "trend_score": 50,
+    "search_ratio": 64.10684,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%89%8B%E5%8A%9E&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EC%A3%A0%EC%A3%A0%20%ED%94%BC%EA%B7%9C%EC%96%B4&sort=rel"
+  },
+  {
+    "rank": 4,
+    "name": "말랑 이 장난감",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "玩具",
+    "score": 80,
+    "trend_score": 70,
+    "search_ratio": 51.66223,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%8E%A9%E5%85%B7&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%A7%90%EB%9E%91%20%EC%9D%B4%20%EC%9E%A5%EB%82%9C%EA%B0%90&sort=rel"
+  },
+  {
+    "rank": 5,
+    "name": "도담 도담 장난감 월드",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "玩具",
+    "score": 80,
+    "trend_score": 60,
+    "search_ratio": 50.543885,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%8E%A9%E5%85%B7&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%8F%84%EB%8B%B4%20%EB%8F%84%EB%8B%B4%20%EC%9E%A5%EB%82%9C%EA%B0%90%20%EC%9B%94%EB%93%9C&sort=rel"
+  },
+  {
+    "rank": 6,
+    "name": "미피 챈",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "新奇特",
+    "score": 80,
+    "trend_score": 70,
+    "search_ratio": 23.789645,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%96%B0%E5%A5%87%E7%89%B9&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%AF%B8%ED%94%BC%20%EC%B1%88&sort=rel"
+  },
+  {
+    "rank": 7,
+    "name": "그렌라간 피규어",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 면제 (성인/키덜트)",
+    "kc_cost": 0,
+    "cn_keyword": "手办",
+    "score": 80,
+    "trend_score": 50,
+    "search_ratio": 11.26878,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%89%8B%E5%8A%9E&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EA%B7%B8%EB%A0%8C%EB%9D%BC%EA%B0%84%20%ED%94%BC%EA%B7%9C%EC%96%B4&sort=rel"
+  },
+  {
+    "rank": 8,
+    "name": "모 라라 피규어",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 면제 (성인/키덜트)",
+    "kc_cost": 0,
+    "cn_keyword": "手办",
+    "score": 80,
+    "trend_score": 70,
+    "search_ratio": 6.761265,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E6%89%8B%E5%8A%9E&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%AA%A8%20%EB%9D%BC%EB%9D%BC%20%ED%94%BC%EA%B7%9C%EC%96%B4&sort=rel"
+  },
+  {
+    "rank": 9,
+    "name": "르피 너스 의 장난감",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "玩具",
+    "score": 95,
+    "trend_score": 250,
+    "search_ratio": 2.26063,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%8E%A9%E5%85%B7&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%A5%B4%ED%94%BC%20%EB%84%88%EC%8A%A4%20%EC%9D%98%20%EC%9E%A5%EB%82%9C%EA%B0%90&sort=rel"
+  },
+  {
+    "rank": 10,
+    "name": "또봇 장난감",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "玩具 变形机器人",
+    "score": 80,
+    "trend_score": 70,
+    "search_ratio": 1.9504799999999998,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%8E%A9%E5%85%B7%20%E5%8F%98%E5%BD%A2%E6%9C%BA%E5%99%A8%E4%BA%BA&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EB%98%90%EB%B4%87%20%EC%9E%A5%EB%82%9C%EA%B0%90&sort=rel"
+  },
+  {
+    "rank": 11,
+    "name": "움직이는 장난감 만들기",
+    "source": "Google+Naver 듀얼검증",
+    "cat": "toy",
+    "retail_krw": 0,
+    "price_cny": 10.0,
+    "import_cost": 0,
+    "net_profit": 0,
+    "margin_rate": 0,
+    "bep_roas": 0,
+    "kc_label": "KC 안전확인 (일반 완구)",
+    "kc_cost": 1000000,
+    "cn_keyword": "玩具",
+    "score": 80,
+    "trend_score": 80,
+    "search_ratio": 1.52925,
+    "link_1688": "https://s.1688.com/selloffer/offer_search.htm?keywords=%E7%8E%A9%E5%85%B7&n=y&netType=1%2C2%2C16",
+    "link_naver": "https://search.shopping.naver.com/search/all?query=%EC%9B%80%EC%A7%81%EC%9D%B4%EB%8A%94%20%EC%9E%A5%EB%82%9C%EA%B0%90%20%EB%A7%8C%EB%93%A4%EA%B8%B0&sort=rel"
+  }
+];
+
+const CAT_LABEL = { toy: '완구/키덜트', pet: '반려동물', kitchen: '주방/식기' };
+
+// ── 탭 전환
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── 트렌드 피드 렌더링
+function renderFeed() {
+  const searchVal = (document.getElementById('search-input').value || '').trim().toLowerCase();
+  const catVal    = document.getElementById('cat-filter').value;
+  const marginVal = document.getElementById('margin-filter').value;
+
+  let items = trendsData.filter(item => {
+    if (searchVal && !item.name.toLowerCase().includes(searchVal)) return false;
+    if (catVal !== 'all' && item.cat !== catVal) return false;
+    if (marginVal === 'pos' && item.margin_rate <= 0) return false;
+    if (marginVal === '30' && item.margin_rate < 30) return false;
+    return true;
+  });
+
+  const grid = document.getElementById('feed-grid');
+
+  if (items.length === 0) {
+    grid.innerHTML = '<p style="color:var(--text-dim);padding:40px 0;">조건에 맞는 상품이 없습니다.</p>';
+    return;
+  }
+
+  grid.innerHTML = items.map(item => {
+    const profitColor = item.net_profit > 0 ? 'text-green' : 'text-red';
+    const marginColor = item.margin_rate >= 30 ? 'text-emerald' : item.margin_rate > 0 ? 'text-orange' : 'text-red';
+    return `
+      <div class="card trend-card">
+        <div class="card-header">
+          <span class="card-name">${item.name}</span>
+          <span class="badge badge-mall">${item.mall}</span>
+        </div>
+        <div class="kc-label">${item.kc_label}</div>
+        <div class="card-metrics">
+          <div class="metric">
+            <label>국내 판매가</label>
+            <span>${item.retail_krw.toLocaleString()}원</span>
+          </div>
+          <div class="metric">
+            <label>1688 추정 사입가</label>
+            <span class="text-blue">${item.price_cny} 위안</span>
+          </div>
+          <div class="metric">
+            <label>수입 원가 (유닛)</label>
+            <span>${item.import_cost.toLocaleString()}원</span>
+          </div>
+          <div class="metric">
+            <label>유닛당 순이익</label>
+            <span class="${profitColor}">${item.net_profit.toLocaleString()}원</span>
+          </div>
+        </div>
+        <div class="card-metrics" style="grid-template-columns:1fr 1fr;margin-bottom:14px;">
+          <div class="metric">
+            <label>마진율</label>
+            <span class="${marginColor}">${item.margin_rate}%</span>
+          </div>
+          <div class="metric">
+            <label>BEP ROAS</label>
+            <span class="text-orange">${item.bep_roas > 9000 ? '적자' : item.bep_roas + '%'}</span>
+          </div>
+        </div>
+        <div class="card-footer">
+          <a href="${item.link_1688}" target="_blank" class="btn btn-primary">1688 소싱 보기</a>
+          <a href="${item.link_naver}" target="_blank" class="btn btn-secondary">네이버 쇼핑 확인</a>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+document.getElementById('search-input').addEventListener('input', renderFeed);
+document.getElementById('cat-filter').addEventListener('change', renderFeed);
+document.getElementById('margin-filter').addEventListener('change', renderFeed);
+
+// ── 마진 계산기
+function calcMargins() {
+  const cny      = parseFloat(document.getElementById('c-cny').value) || 0;
+  const rate     = parseInt(document.getElementById('c-rate').value);
+  const duty     = parseFloat(document.getElementById('c-duty').value);
+  const retail   = parseInt(document.getElementById('c-retail').value) || 0;
+  const feeRate  = parseInt(document.getElementById('c-fee').value) / 100;
+  const delivery = parseInt(document.getElementById('c-delivery').value) || 0;
+  const kcCost   = parseInt(document.getElementById('c-kc').value) || 0;
+  const moq      = parseInt(document.getElementById('c-moq').value) || 1;
+
+  document.getElementById('c-rate-val').textContent = rate;
+  document.getElementById('c-fee-val').textContent = Math.round(feeRate * 100);
+
+  const importCost  = cny * rate * (1 + duty) + 500;
+  const kcPerUnit   = kcCost / moq;
+  const totalCost   = importCost + kcPerUnit;
+  const platformFee = retail * feeRate;
+  const netProfit   = retail - platformFee - delivery - totalCost;
+  const marginRate  = retail > 0 ? (netProfit / retail * 100) : 0;
+  const bepRoas     = netProfit > 0 ? Math.round(retail / netProfit * 100) : 99999;
+
+  document.getElementById('r-import').textContent = Math.round(totalCost).toLocaleString() + '원';
+  document.getElementById('r-fee').textContent    = Math.round(platformFee).toLocaleString() + '원';
+  document.getElementById('r-net').textContent    = Math.round(netProfit).toLocaleString() + '원';
+  document.getElementById('r-net').className      = netProfit >= 0 ? 'text-green' : 'text-red';
+  document.getElementById('r-margin').textContent = marginRate.toFixed(1) + '%';
+  document.getElementById('r-roas').textContent   = bepRoas > 9000 ? '적자' : bepRoas + '%';
+
+  const verdict = document.getElementById('r-verdict');
+  if (marginRate >= 30) {
+    verdict.textContent = '우수한 수익성입니다. 소싱 적극 검토 추천!';
+    verdict.className = 'verdict good';
+  } else if (marginRate > 0) {
+    verdict.textContent = '소량으로 테스트 소싱 후 확인해보세요.';
+    verdict.className = 'verdict mid';
+  } else {
+    verdict.textContent = '현재 가격 기준으로는 수익이 나지 않습니다.';
+    verdict.className = 'verdict bad';
+  }
+}
+
+document.querySelectorAll('#tab-calc input, #tab-calc select').forEach(el => {
+  el.addEventListener('input', calcMargins);
+});
+
+// ── 초기 실행
+function init() {
+  // trends.json 파일에서 데이터 로드 시도
+  fetch('trends.json')
+    .then(r => r.json())
+    .then(data => {
+      trendsData = data;
+      renderFeed();
+    })
+    .catch(() => {
+      // file:// 프로토콜에서는 fetch가 막히므로 var trendsData 사용
+      if (trendsData && trendsData.length > 0) {
+        renderFeed();
+      } else {
+        document.getElementById('feed-grid').innerHTML =
+          '<p style="color:var(--text-dim);padding:40px 0;line-height:2">' +
+          '트렌드 데이터가 없습니다.<br>' +
+          '<strong style="color:var(--text)">트렌드_수집하기.bat</strong> 파일을 먼저 실행해 주세요.' +
+          '</p>';
+      }
+    });
+  calcMargins();
+}
+
+init();
+
+</script>
+</body>
+</html>

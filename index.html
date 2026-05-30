@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>트렌드 소싱 마진 분석기 | 국내 탑 쇼핑몰 통합</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app">
+
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <div class="logo">
+        <span class="logo-icon">S</span>
+        <div>
+          <h1>소싱 어드바이저</h1>
+          <p>네이버 · 쿠팡 · 지마켓 · 11번가</p>
+        </div>
+      </div>
+
+      <nav>
+        <button class="nav-btn active" data-tab="feed">트렌드 피드</button>
+        <button class="nav-btn" data-tab="calc">마진 계산기</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="status-dot"></div>
+        <span>데이터 정상 로드됨</span>
+      </div>
+    </aside>
+
+    <!-- 메인 -->
+    <main class="main">
+
+      <!-- 트렌드 피드 탭 -->
+      <section id="tab-feed" class="tab active">
+        <div class="page-header">
+          <h2>국내 트렌드 상품 소싱 분석</h2>
+          <p>네이버 쇼핑 · 쿠팡 · 지마켓 · 11번가 인기 랭킹 기반 · 1688 원가 자동 매핑</p>
+        </div>
+
+        <!-- 필터 -->
+        <div class="filter-bar">
+          <input type="text" id="search-input" placeholder="상품명 검색..." />
+          <select id="cat-filter">
+            <option value="all">전체 카테고리</option>
+            <option value="toy">완구 / 키덜트</option>
+            <option value="pet">반려동물</option>
+            <option value="kitchen">주방 / 식기</option>
+          </select>
+          <select id="margin-filter">
+            <option value="all">마진 전체</option>
+            <option value="pos">마진 플러스만</option>
+            <option value="30">마진 30% 이상</option>
+          </select>
+        </div>
+
+        <!-- 카드 그리드 -->
+        <div class="grid" id="feed-grid"></div>
+      </section>
+
+      <!-- 마진 계산기 탭 -->
+      <section id="tab-calc" class="tab">
+        <div class="page-header">
+          <h2>소싱 마진 계산기</h2>
+          <p>1688에서 확인한 실제 사입가를 입력하면 순이익과 마진율을 즉석 계산합니다</p>
+        </div>
+
+        <div class="calc-grid">
+          <div class="card calc-card">
+            <h3>입력값</h3>
+            <div class="form-group">
+              <label>1688 사입가 (위안, CNY)</label>
+              <input type="number" id="c-cny" value="5" step="0.1" min="0">
+            </div>
+            <div class="form-group">
+              <label>환율 (CNY → KRW) &nbsp;<strong id="c-rate-val">195</strong> 원</label>
+              <input type="range" id="c-rate" min="180" max="215" value="195">
+            </div>
+            <div class="form-group">
+              <label>관세율</label>
+              <select id="c-duty">
+                <option value="0.08">일반 관세 8%</option>
+                <option value="0">원목/협정세율 0%</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>국내 목표 소매가 (원)</label>
+              <input type="number" id="c-retail" value="9900" step="100" min="0">
+            </div>
+            <div class="form-group">
+              <label>플랫폼 수수료 &nbsp;<strong id="c-fee-val">12</strong>%</label>
+              <input type="range" id="c-fee" min="3" max="20" value="12">
+            </div>
+            <div class="form-group">
+              <label>배송비 (원)</label>
+              <input type="number" id="c-delivery" value="3000" step="100" min="0">
+            </div>
+            <div class="form-group">
+              <label>KC / 식약처 인증비용 (원)</label>
+              <input type="number" id="c-kc" value="0" step="10000" min="0">
+            </div>
+            <div class="form-group">
+              <label>최소 주문 수량 (MOQ)</label>
+              <input type="number" id="c-moq" value="50" step="10" min="1">
+            </div>
+          </div>
+
+          <div class="card result-card">
+            <h3>분석 결과</h3>
+            <div class="result-item">
+              <span>수입 원가 (유닛당)</span>
+              <strong id="r-import" class="text-blue">-</strong>
+            </div>
+            <div class="result-item">
+              <span>플랫폼 수수료</span>
+              <strong id="r-fee">-</strong>
+            </div>
+            <div class="result-item">
+              <span>순이익 (유닛당)</span>
+              <strong id="r-net" class="text-green">-</strong>
+            </div>
+            <div class="result-item big">
+              <span>마진율</span>
+              <strong id="r-margin" class="text-emerald">-</strong>
+            </div>
+            <div class="result-item big">
+              <span>BEP ROAS (손익분기 광고수익률)</span>
+              <strong id="r-roas" class="text-orange">-</strong>
+            </div>
+            <div id="r-verdict" class="verdict"></div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
